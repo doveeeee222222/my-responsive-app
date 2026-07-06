@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>오늘의 철학 한 스푼 - 감성 마음 치유 웹앱</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 나눔명조(Serif) 및 프리텐다드(Sans) 적용 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome (아이콘) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        .serif-font {
+            font-family: 'Nanum Myeongjo', serif;
+        }
+        /* 파스텔 테마 색상 정의 */
+        .theme-beige {
+            --bg-gradient-start: #FDFBF7;
+            --bg-gradient-end: #F5EFEB;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --primary-color: #8C7B75;
+            --accent-color: #D4A373;
+            --text-main: #4E443F;
+            --text-muted: #7A6F6A;
+            --button-shadow: rgba(140, 123, 117, 0.15);
+        }
+        .theme-sage {
+            --bg-gradient-start: #F4F7F4;
+            --bg-gradient-end: #E4EBE4;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --primary-color: #6E8A75;
+            --accent-color: #A3B18A;
+            --text-main: #3B4A3E;
+            --text-muted: #5E6E61;
+            --button-shadow: rgba(110, 138, 117, 0.15);
+        }
+        .theme-rose {
+            --bg-gradient-start: #FAF5F5;
+            --bg-gradient-end: #F3E5E8;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --primary-color: #A37F84;
+            --accent-color: #E0A6AA;
+            --text-main: #543E41;
+            --text-muted: #7A5F62;
+            --button-shadow: rgba(163, 127, 132, 0.15);
+        }
+        
+        .custom-theme-bg {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+        }
+        .custom-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            color: var(--text-main);
+        }
+        .color-primary { color: var(--primary-color); }
+        .color-muted { color: var(--text-muted); }
+        .bg-accent { background-color: var(--accent-color); }
+        
+        /* 극도로 부드러운 입체적 페이드인 슬라이드 효과 */
+        .fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        /* 숟가락 스윙 애니메이션 */
+        @keyframes spoonSwing {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(15deg); }
+        }
+        .spoon-animation {
+            animation: spoonSwing 3s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        
+        /* 포커스 링 제거 및 모바일 터치 최적화 */
+        button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation; /* 모바일 웹뷰에서 더블탭 줌으로 인한 300ms 지연 완전 제거 */
+        }
+
+        /* 600px 이하 모바일 화면을 위한 최적화 미디어 쿼리 */
+        @media (max-width: 600px) {
+            .emotion-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+            }
+            .emotion-btn {
+                padding: 1.25rem 0.75rem !important;
+                min-height: 110px !important; /* 손가락 터치가 편안하도록 충분한 물리 영역 확보 */
+            }
+            .emotion-btn span.text-3xl {
+                font-size: 2rem !important; /* 이모지 시인성 상승 */
+            }
+        }
+
+        /* 실제 모바일 터치 스크린 전용 스티키 호버 방지 및 쫀득한 터치 반응 효과 */
+        @media (pointer: coarse) {
+            .emotion-btn:active {
+                transform: scale(0.95) !important;
+                background-color: rgba(255, 255, 255, 0.95) !important;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08) !important;
+                transition: transform 0.1s ease !important;
+            }
+            /* 모바일 기기에서는 기존 호버 효과 축소/무력화 */
+            .emotion-btn:hover {
+                transform: none;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            }
+        }
+    </style>
+</head>
+<body class="theme-beige custom-theme-bg flex flex-col justify-between antialiased">
+
+    <script>
+        // 명언 데이터베이스 (감정별로 깊이 있고 매력적인 명언 4개씩 구성)
+        const quoteDatabase = {
+            sadness: [
+                {
+                    philosopher: "프리드리히 니체 (Friedrich Nietzsche)",
+                    period: "1844 - 1900",
+                    quote: "나를 죽이지 못하는 고통은 나를 더욱 강하게 만든다.",
+                    meaning: "지금 마주한 깊은 우울함과 괴로움은 당신을 무너뜨리려는 음모가 아닙니다. 이 어두운 시기를 조용히 헤쳐 나갔을 때, 당신의 영혼은 한층 더 단단하고 눈부신 내면의 갑옷을 입게 될 것입니다."
+                },
+                {
+                    philosopher: "바루흐 스피노자 (Baruch Spinoza)",
+                    period: "1632 - 1677",
+                    quote: "슬픔은 인간이 더 작은 완전성으로 이행할 때 느끼는 감정이다.",
+                    meaning: "슬픔을 느끼고 있다는 것은 당신이 결핍을 자각하고 있으며, 스스로 치유받고 회복해야 함을 감지하는 지극히 자연스럽고 똑똑한 생명 신호입니다. 슬퍼하는 나를 억누르지 말고 솔직하게 안아주세요."
+                },
+                {
+                    philosopher: "마르쿠스 아우렐리우스 (Marcus Aurelius)",
+                    period: "121 - 180",
+                    quote: "당신을 괴롭히는 것은 외적인 사건이 아니라, 그것에 대한 당신의 판단이다.",
+                    meaning: "세상이 온통 슬픈 빛깔인 이유는 일어난 상황 자체가 비극적이어서가 아니라, 지금 마음의 돋보기가 어둠만을 비추고 있기 때문일 수 있습니다. 판단의 돋보기를 잠시 거두어 비워두는 것도 좋은 극복법입니다."
+                },
+                {
+                    philosopher: "아르투어 쇼펜하우어 (Arthur Schopenhauer)",
+                    period: "1788 - 1860",
+                    quote: "우리는 우리가 가진 것에 대해서는 거의 생각하지 않고, 언제나 가지지 못한 것만 생각한다.",
+                    meaning: "결핍에만 집중하면 슬픔은 마르지 않습니다. 비록 사소하지만 이미 내 손에 쥐여진 고요한 일상, 따뜻한 물 한 모금의 가치를 재발견할 때, 우울의 안개는 서서히 걷히기 시작합니다."
+                }
+            ],
+            joy: [
+                {
+                    philosopher: "에피쿠로스 (Epicurus)",
+                    period: "B.C. 341 - B.C. 270",
+                    quote: "단지 약간의 빵과 물만 있다면, 나는 신조차 부럽지 않다.",
+                    meaning: "인생의 가장 완벽한 기쁨은 화려하고 거창한 성취보다, 아주 소박하고 일상적인 만족을 완벽히 느끼는 데서 옵니다. 지금 스쳐 지나가는 작은 웃음 속에 우주의 비밀이 들어있습니다."
+                },
+                {
+                    philosopher: "바루흐 스피노자 (Baruch Spinoza)",
+                    period: "1632 - 1677",
+                    quote: "기쁨은 인간이 더 큰 완전성으로 도약하는 감정이다.",
+                    meaning: "지금 기분이 활기차고 행복하다는 것은 당신의 생명력과 내면의 가능성이 최대치로 발현되고 있다는 증거입니다. 이 찬란한 에너지를 다른 이들에게도 따스한 미소로 흘려보내 볼까요?"
+                },
+                {
+                    philosopher: "알베르 카뮈 (Albert Camus)",
+                    period: "1913 - 1960",
+                    quote: "겨울 한복판에서, 나는 마침내 내 안에 결코 굴하지 않는 여름이 있음을 깨달았다.",
+                    meaning: "마치 영원할 것 같은 환희와 희망은 바깥세상에 의해 지배받지 않는 당신의 내면 깊숙이 존재하는 원초적인 에너지입니다. 내 안의 찬란한 여름을 믿고 만끽하세요."
+                },
+                {
+                    philosopher: "아리스토텔레스 (Aristotle)",
+                    period: "B.C. 384 - B.C. 322",
+                    quote: "행복은 삶의 의미이자 목적이요, 인간 존재의 온전한 목표다.",
+                    meaning: "오늘 하루 속에서 반짝이는 행복감을 느끼셨다면, 당신은 인간으로서 가장 숭고한 존재의 가치를 달성한 셈입니다. 복잡한 생각 없이 기쁜 마음 그 자체를 듬뿍 축하해 주세요."
+                }
+            ],
+            anger: [
+                {
+                    philosopher: "루키우스 세네카 (Lucius Seneca)",
+                    period: "B.C. 4 - A.D. 65",
+                    quote: "분노는 영혼을 통째로 삼켜버리는 일시적인 광기다.",
+                    meaning: "화가 나는 순간, 머릿속은 뜨겁게 들끓고 눈앞이 흐려집니다. 끓어오르는 감정의 충동대로 말하거나 행동하기 전에, 단 '3초'만 크게 호흡해 보세요. 광기 속에서 당신을 건져 올리는 구명줄이 될 것입니다."
+                },
+                {
+                    philosopher: "석가모니 (Gautama Buddha)",
+                    period: "B.C. 563 - B.C. 483",
+                    quote: "분노를 품는 것은 타인에게 던지기 위해 뜨거운 숯을 손에 쥐는 것과 같다. 화상을 입는 것은 결국 자기 자신이다.",
+                    meaning: "나를 화나게 만든 대상을 공격하려 들수록, 정작 나의 마음과 영혼이 먼저 무참히 타버리고 망가집니다. 미운 사람을 용서해서가 아니라 나 자신의 안전과 치유를 위해 분노라는 뜨거운 불씨를 조용히 흙바닥에 던져 버리세요."
+                },
+                {
+                    philosopher: "아리스토텔레스 (Aristotle)",
+                    period: "B.C. 384 - B.C. 322",
+                    quote: "누구나 화를 낼 수 있다. 하지만 올바른 사람에게, 올바른 정도로, 올바른 시간에 화를 내기는 어렵다.",
+                    meaning: "화 자체는 자연스러운 생리 반응이지만 그것을 원시적으로 폭발시키는 것은 미숙한 행동입니다. 분노라는 거대하고 뜨거운 에너지를 차분하고 이성적인 주장의 에너지로 가다듬어 우아하게 표현하는 연습을 해보세요."
+                },
+                {
+                    philosopher: "마르쿠스 아우렐리우스 (Marcus Aurelius)",
+                    period: "121 - 180",
+                    quote: "분노의 원인보다, 분노로 인해 우리가 겪는 파괴적 결과가 훨씬 더 치명적이다.",
+                    meaning: "상대의 자극에 발끈해 폭발하면 남는 것은 씻을 수 없는 상처와 후회뿐입니다. 그의 사소한 무례함에 이끌려 내 고귀한 평화를 버리지 마십시오. 우아하게 무시하는 행동이 가장 품위 있는 복수입니다."
+                }
+            ],
+            peace: [
+                {
+                    philosopher: "노자 (Lao Tzu)",
+                    period: "춘추시대",
+                    quote: "자연은 결코 서두르지 않는다. 하지만 이루지 못하는 것도 없다.",
+                    meaning: "애써 모든 것을 성급하게 결판내고 통제하려 들지 마세요. 계절이 조용히 순서대로 순환하며 만물을 키워내듯, 당신의 삶도 제시간에 맞춰 가장 아름다운 열매를 향해 평온하게 흘러갈 것입니다."
+                },
+                {
+                    philosopher: "에픽테토스 (Epictetus)",
+                    period: "55 - 135",
+                    quote: "평온함이란 내가 스스로 통제할 수 있는 일과 통제할 수 없는 일을 정직하게 구분하는 것에서 시작된다.",
+                    meaning: "타인의 시선이나 과거의 아쉬움 같은 '통제 불가 영역'은 흘려보내고, 오직 내가 할 수 있는 오늘의 집중 같은 '통제 가능 영역'에 침착히 주력해 보십시오. 마음에 덮인 폭풍우가 기적처럼 가라앉을 것입니다."
+                },
+                {
+                    philosopher: "헨리 데이비드 소로 (Henry Thoreau)",
+                    period: "1817 - 1862",
+                    quote: "홀로 있는 적막함 속에서 내 영혼은 비로소 가장 조용하게 노래한다.",
+                    meaning: "세상의 소란스러운 자극과 소셜미디어 알림을 잠시 꺼두고 완벽한 고요를 마주해 보세요. 외로움이 아니라, 고귀한 평안 속에서 나 자신과 정답게 나누는 대화의 축제가 시작됩니다."
+                },
+                {
+                    philosopher: "르네 데카르트 (René Descartes)",
+                    period: "1596 - 1650",
+                    quote: "내 의지 외에는 그 어떤 것도 완벽하게 나의 소유가 될 수 없다.",
+                    meaning: "외부의 물질적 가치나 변덕스러운 인간관계는 언제든 당신을 실망하게 만들 수 있습니다. 그러나 중심을 잃지 않는 당신의 단단한 주체적 의지는 영원한 마음의 대성당처럼 평온의 요새가 되어줄 것입니다."
+                }
+            ]
+        };
+
+        // 앱의 현재 전역 상태 관리
+        let currentEmotion = null;
+        let currentQuoteIndex = 0;
+        let ambientAudioContext = null;
+        let ambientOscillators = [];
+        let isPlayingSound = false;
+    </script>
+
+    <!-- 네비게이션 및 상단 바 -->
+    <header class="w-full max-w-4xl mx-auto px-4 py-6 flex justify-between items-center">
+        <!-- 로고 영역 -->
+        <div class="flex items-center gap-2">
+            <div class="text-3xl spoon-animation inline-block color-primary">
+                <i class="fa-solid fa-spoon"></i>
+            </div>
+            <div>
+                <h1 class="serif-font text-xl md:text-2xl font-extrabold tracking-tight color-primary">
+                    오늘의철학한스푼
+                </h1>
+                <p class="text-xs color-muted tracking-wider">A Spoonful of Daily Wisdom</p>
+            </div>
+        </div>
+
+        <!-- 우측 컨트롤 (테마 스위처 및 소리 조절) -->
+        <div class="flex items-center gap-2">
+            <!-- 엠비언트 사운드 버튼 -->
+            <button onclick="toggleAmbientSound()" id="sound-btn" class="w-10 h-10 rounded-full flex items-center justify-center bg-white shadow-sm hover:scale-105 active:scale-95 transition-all text-gray-500" title="싱잉볼 명상 사운드">
+                <i class="fa-solid fa-volume-xmark" id="sound-icon"></i>
+            </button>
+            
+            <!-- 테마 드롭다운 선택 -->
+            <div class="relative inline-block text-left">
+                <select id="theme-selector" onchange="changeTheme(this.value)" class="appearance-none bg-white border border-gray-100 rounded-full px-4 py-2 pr-8 text-sm font-medium color-primary shadow-sm hover:border-gray-300 focus:outline-none cursor-pointer">
+                    <option value="theme-beige">🤎 포근 베이지</option>
+                    <option value="theme-sage">💚 싱글 세이지</option>
+                    <option value="theme-rose">💗 화사 로즈</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 color-primary">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 구역 -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-4 flex-grow flex flex-col justify-center gap-8">
+        
+        <!-- 중앙 감정 선택 질문 구역 -->
+        <section class="text-center space-y-4 py-4">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white text-stone-500 tracking-widest shadow-sm">
+                마음 자가 진단
+            </span>
+            <h2 class="serif-font text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-normal" style="color: var(--text-main)">
+                지금 기분이 어떠신가요?
+            </h2>
+            <p class="serif-font text-sm md:text-base color-muted leading-relaxed md:leading-loose max-w-xl mx-auto">
+                가장 무겁게 스치거나 끌리는 한 가지의 감정을 아래에서 지긋이 선택해 주세요. 마음의 처방전을 숟가락에 가득 담아 드릴게요.
+            </p>
+        </section>
+
+        <!-- 4가지 감정 선택 버튼 그룹 (600px 미만 시 2x2 grid 강제 적용) -->
+        <section class="emotion-grid grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto w-full px-2">
+            <!-- 우울함 버튼 -->
+            <button onclick="selectEmotion('sadness')" id="btn-sadness" class="emotion-btn flex flex-col items-center justify-center p-5 rounded-2xl bg-white/70 shadow-sm border border-transparent hover:-translate-y-1 hover:shadow-md transition-all duration-300 group">
+                <span class="text-3xl md:text-4xl mb-2 group-hover:scale-110 transition-transform">🌧️</span>
+                <span class="font-bold text-gray-700 tracking-wider text-base">우울함</span>
+                <span class="text-xxs text-slate-400 mt-1">Melancholy</span>
+            </button>
+
+            <!-- 기쁨 버튼 -->
+            <button onclick="selectEmotion('joy')" id="btn-joy" class="emotion-btn flex flex-col items-center justify-center p-5 rounded-2xl bg-white/70 shadow-sm border border-transparent hover:-translate-y-1 hover:shadow-md transition-all duration-300 group">
+                <span class="text-3xl md:text-4xl mb-2 group-hover:scale-110 transition-transform">☀️</span>
+                <span class="font-bold text-gray-700 tracking-wider text-base">기쁨</span>
+                <span class="text-xxs text-amber-500 mt-1">Joyful</span>
+            </button>
+
+            <!-- 화남 버튼 -->
+            <button onclick="selectEmotion('anger')" id="btn-anger" class="emotion-btn flex flex-col items-center justify-center p-5 rounded-2xl bg-white/70 shadow-sm border border-transparent hover:-translate-y-1 hover:shadow-md transition-all duration-300 group">
+                <span class="text-3xl md:text-4xl mb-2 group-hover:scale-110 transition-transform">🌋</span>
+                <span class="font-bold text-gray-700 tracking-wider text-base">화남</span>
+                <span class="text-xxs text-red-400 mt-1">Angry</span>
+            </button>
+
+            <!-- 평온함 버튼 -->
+            <button onclick="selectEmotion('peace')" id="btn-peace" class="emotion-btn flex flex-col items-center justify-center p-5 rounded-2xl bg-white/70 shadow-sm border border-transparent hover:-translate-y-1 hover:shadow-md transition-all duration-300 group">
+                <span class="text-3xl md:text-4xl mb-2 group-hover:scale-110 transition-transform">🍃</span>
+                <span class="font-bold text-gray-700 tracking-wider text-base">평온함</span>
+                <span class="text-xxs text-emerald-500 mt-1">Tranquility</span>
+            </button>
+        </section>
+
+        <!-- 명언 및 해설 표시 영역 (기본 숨김 상태) -->
+        <section id="quote-section" class="hidden w-full max-w-2xl mx-auto">
+            <div class="custom-card rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[380px]">
+                
+                <!-- 상단 장식적인 인용구 큰따옴표 SVG -->
+                <div class="absolute -top-4 -left-2 text-stone-300/20 text-9xl serif-font pointer-events-none">“</div>
+                <div class="absolute -bottom-16 -right-6 text-stone-300/10 text-9xl serif-font pointer-events-none">”</div>
+                
+                <!-- 명언 카드 헤더 정보 -->
+                <div class="relative z-10 flex justify-between items-start mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="card-emotion-tag" class="text-sm font-bold bg-white px-3 py-1 rounded-full shadow-sm text-stone-600"></span>
+                        <span class="text-stone-400 text-xs">오늘의 철학 한 스푼 처방</span>
+                    </div>
+                    <!-- 다른 명언 새로고침 버튼 -->
+                    <button onclick="getNextQuote()" class="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-stone-50 active:scale-95 transition-all shadow-sm border border-stone-100" title="다른 처방 명언 보기">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>다른 한 스푼</span>
+                    </button>
+                </div>
+
+                <!-- 명언 본문 -->
+                <div class="relative z-10 my-4 flex-grow flex flex-col justify-center">
+                    <blockquote id="quote-text" class="serif-font text-lg md:text-2xl font-bold leading-relaxed text-center tracking-tight mb-4 px-2">
+                        <!-- 명언 들어가는 공간 -->
+                    </blockquote>
+                    <cite id="quote-author" class="not-italic text-sm text-right block font-semibold pr-4">
+                        <!-- 철학자 이름 및 생애가 들어가는 공간 -->
+                    </cite>
+                </div>
+
+                <!-- 해설 (숟가락 해설) -->
+                <div class="relative z-10 mt-4 pt-4 border-t border-dashed border-stone-300/60">
+                    <div class="flex items-start gap-2">
+                        <span class="text-lg mt-0.5" id="spoon-icon-comment">🥄</span>
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-0.5">한 스푼 해설</span>
+                            <p id="quote-meaning" class="text-sm leading-relaxed text-stone-600">
+                                <!-- 해설 본문 들어가는 공간 -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 유틸리티 조작 버튼 (복사, 저장) -->
+                <div class="relative z-10 flex gap-2 justify-end mt-6">
+                    <button onclick="copyQuoteToClipboard()" class="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/90 hover:bg-white active:scale-95 transition-all shadow-sm">
+                        <i class="fa-solid fa-copy color-primary"></i>
+                        <span>글귀 복사</span>
+                    </button>
+                    <button onclick="openJournalModal()" class="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/90 hover:bg-white active:scale-95 transition-all shadow-sm">
+                        <i class="fa-solid fa-pen-nib color-primary"></i>
+                        <span>기록장에 새기기</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 마음 기록장 (저장된 명언 & 유저 짧은 생각) 섹션 -->
+        <section class="w-full max-w-2xl mx-auto mt-6">
+            <div class="bg-white/40 rounded-3xl p-6 border border-stone-200/40">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">📔</span>
+                        <h3 class="font-bold text-stone-700 text-sm md:text-base">나만의 명언 마음 기록장</h3>
+                    </div>
+                    <span id="journal-count" class="text-xs bg-stone-200 text-stone-600 px-2 py-0.5 rounded-full font-semibold">0개 보관 중</span>
+                </div>
+
+                <!-- 보관된 글귀 슬라이더 / 리스트 -->
+                <div id="journal-list" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                    <!-- 비어있을 때 메시지 -->
+                    <div id="journal-empty" class="text-center py-8 text-stone-400 text-sm">
+                        <p>아직 마음에 새겨둔 문장이 없습니다.</p>
+                        <p class="text-xs mt-1">상단의 명언 카드에서 '기록장에 새기기'를 통해 일기를 남겨 보세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 영역 -->
+    <footer class="w-full max-w-4xl mx-auto px-4 py-8 text-center text-xs text-stone-400 border-t border-stone-200/20 mt-8 space-y-1">
+        <p>&copy; 2026 오늘의철학한스푼. All Rights Reserved.</p>
+        <p class="font-medium text-stone-400/90">제작자: 정왕이</p>
+        <p class="text-[10px] mt-1 text-stone-400/70">인생의 뜨겁거나 차가운 순간들을 아름다운 지혜 한 스푼으로 달래보세요.</p>
+    </footer>
+
+    <!-- 명언 기록 작성 팝업 모달 -->
+    <div id="journal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-[fadeInUp_0.3s_ease-out]">
+            <button onclick="closeJournalModal()" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            
+            <h3 class="serif-font font-extrabold text-lg text-stone-800 mb-2 flex items-center gap-1.5">
+                <span>✍️</span> 마음 기록하기
+            </h3>
+            <p class="text-xs text-stone-500 mb-4">이 철학 처방전의 단어를 마음에 꼭꼭 담으며 오늘의 생각 한 구절을 얹어보세요.</p>
+
+            <div class="bg-stone-50 p-3.5 rounded-xl text-xs mb-4 border border-stone-100">
+                <p id="modal-quote-text" class="italic font-semibold text-stone-700 mb-1"></p>
+                <p id="modal-quote-author" class="text-right text-stone-400"></p>
+            </div>
+
+            <div class="mb-4">
+                <label for="journal-note" class="block text-xs font-bold text-stone-500 mb-1">오늘 나의 생각 / 다짐</label>
+                <textarea id="journal-note" placeholder="여기에 당신의 마음에 피어난 감정이나 일기를 간략히 기록해 보세요..." rows="4" class="w-full p-3 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent resize-none"></textarea>
+            </div>
+
+            <div class="flex gap-2 justify-end">
+                <button onclick="closeJournalModal()" class="px-4 py-2 text-xs font-semibold text-stone-500 bg-stone-100 hover:bg-stone-200 rounded-lg transition-all">취소</button>
+                <button onclick="saveJournalEntry()" class="px-4 py-2 text-xs font-semibold text-white bg-stone-700 hover:bg-stone-800 rounded-lg transition-all shadow-sm">마음에 영원히 새기기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림용 플로팅 메시지 바 -->
+    <div id="toast" class="opacity-0 translate-y-4 pointer-events-none fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-stone-800/95 text-white text-xs px-5 py-3 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">메시지 내용</span>
+    </div>
+
+    <script>
+        /* ==========================================================
+         * 힐링 엠비언트 백색소음 시스템 (Web Audio API 활용)
+         * - 외부 파일 로드 없이 즉석 오실레이터로 제작하는 싱잉볼 & 심장 소리
+         * ========================================================== */
+        function initAudioContext() {
+            if (!ambientAudioContext) {
+                // 크로스 브라우저 호환
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                ambientAudioContext = new AudioContextClass();
+            }
+        }
+
+        function playAmbientSound() {
+            initAudioContext();
+            if (ambientAudioContext.state === 'suspended') {
+                ambientAudioContext.resume();
+            }
+
+            // 싱잉볼(깊은 명상종) 톤을 생성하기 위해 다중 오실레이터 세팅
+            // 1. 깊은 울림의 베이스 주파수 (우웅~)
+            const baseOsc = ambientAudioContext.createOscillator();
+            const baseGain = ambientAudioContext.createGain();
+            baseOsc.type = 'sine';
+            baseOsc.frequency.setValueAtTime(110, ambientAudioContext.currentTime); // A2 톤
+            
+            // 2. 울림을 화사하게 해줄 배음 주파수 (풍성한 울림)
+            const harmonyOsc = ambientAudioContext.createOscillator();
+            const harmonyGain = ambientAudioContext.createGain();
+            harmonyOsc.type = 'sine';
+            harmonyOsc.frequency.setValueAtTime(221, ambientAudioContext.currentTime); // 약간 디튜닝된 풍부한 피치
+            
+            // 비브라토 효과(LFO)로 물결치는 잔잔함 구현
+            const lfo = ambientAudioContext.createOscillator();
+            const lfoGain = ambientAudioContext.createGain();
+            lfo.frequency.setValueAtTime(0.2, ambientAudioContext.currentTime); // 0.2Hz의 초저주파
+            lfoGain.gain.setValueAtTime(1.5, ambientAudioContext.currentTime); // 비브라토 깊이
+
+            // 연결 구조
+            lfo.connect(lfoGain);
+            lfoGain.connect(baseOsc.frequency); // 주파수를 요동치게 만듦
+
+            // 게인 노드 조절 (귀에 거슬리지 않는 초소량 볼륨 유지)
+            baseGain.gain.setValueAtTime(0.08, ambientAudioContext.currentTime);
+            harmonyGain.gain.setValueAtTime(0.04, ambientAudioContext.currentTime);
+
+            // 목적지 연결
+            baseOsc.connect(baseGain);
+            harmonyOsc.connect(harmonyGain);
+            baseGain.connect(ambientAudioContext.destination);
+            harmonyGain.connect(ambientAudioContext.destination);
+
+            // 사운드 시작 및 보관
+            baseOsc.start();
+            harmonyOsc.start();
+            lfo.start();
+
+            ambientOscillators = [baseOsc, harmonyOsc, lfo, baseGain, harmonyGain];
+            isPlayingSound = true;
+            updateSoundUI();
+        }
+
+        function stopAmbientSound() {
+            if (ambientOscillators.length > 0) {
+                ambientOscillators.forEach(node => {
+                    try {
+                        node.stop();
+                    } catch (e) {
+                        // 게인 등 스톱이 안 되는 노드는 우회
+                    }
+                });
+                ambientOscillators = [];
+            }
+            isPlayingSound = false;
+            updateSoundUI();
+        }
+
+        function toggleAmbientSound() {
+            if (isPlayingSound) {
+                stopAmbientSound();
+                showToast("🔊 엠비언트 싱잉볼 소리가 꺼졌습니다.", "🔇");
+            } else {
+                playAmbientSound();
+                showToast("🧘 명상을 돕는 따뜻한 싱잉볼 울림이 켜졌습니다.", "🧘");
+            }
+        }
+
+        function updateSoundUI() {
+            const icon = document.getElementById('sound-icon');
+            const btn = document.getElementById('sound-btn');
+            if (isPlayingSound) {
+                icon.className = 'fa-solid fa-volume-high text-emerald-500 animate-pulse';
+                btn.classList.add('bg-emerald-50');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-gray-400';
+                btn.classList.remove('bg-emerald-50');
+            }
+        }
+    </script>
+
+    <script>
+        /* ==========================================================
+         * 감정 선택, 명언 셔플, 클립보드 복사 등 주요 기능 로직
+         * ========================================================== */
+
+        // 감정 선택 시 테두리 하이라이트 및 해당 데이터 세팅
+        function selectEmotion(emotion) {
+            currentEmotion = emotion;
+            currentQuoteIndex = Math.floor(Math.random() * quoteDatabase[emotion].length); // 처음엔 랜덤으로 뽑아내기
+            
+            // 모든 버튼 초기화 후 클릭된 버튼 활성화 스타일링
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-300', 'border-amber-300', 'border-red-300', 'border-emerald-300', 'scale-102', 'bg-white');
+                btn.classList.add('bg-white/70');
+            });
+
+            const targetBtn = document.getElementById(`btn-${emotion}`);
+            let emotionColorClass = '';
+            
+            // 감정별 경계선 색 설정
+            switch(emotion) {
+                case 'sadness': emotionColorClass = 'border-indigo-300'; break;
+                case 'joy': emotionColorClass = 'border-amber-300'; break;
+                case 'anger': emotionColorClass = 'border-red-300'; break;
+                case 'peace': emotionColorClass = 'border-emerald-300'; break;
+            }
+
+            targetBtn.classList.add(emotionColorClass, 'scale-102', 'bg-white');
+            targetBtn.classList.remove('bg-white/70');
+
+            // 화면 가시성 처리 및 명언 렌더링
+            renderQuote();
+        }
+
+        // 명언 렌더링 함수 (페이드 인 애니메이션 연동 완료)
+        function renderQuote() {
+            const section = document.getElementById('quote-section');
+            section.classList.remove('hidden');
+
+            const item = quoteDatabase[currentEmotion][currentQuoteIndex];
+            
+            const quoteText = document.getElementById('quote-text');
+            const quoteAuthor = document.getElementById('quote-author');
+            const quoteMeaning = document.getElementById('quote-meaning');
+            const emotionTag = document.getElementById('card-emotion-tag');
+            const spoonCommentIcon = document.getElementById('spoon-icon-comment');
+
+            // 텍스트 내용 즉시 교체
+            quoteText.textContent = `"${item.quote}"`;
+            quoteAuthor.innerHTML = `&mdash; ${item.philosopher} <span class="text-xs font-normal text-stone-400">(${item.period})</span>`;
+            quoteMeaning.textContent = item.meaning;
+
+            // 상단 작은 태그 디자인 업데이트
+            let emotionTagLabel = '';
+            let spoonEmoji = '🥄';
+            switch(currentEmotion) {
+                case 'sadness': 
+                    emotionTagLabel = '💧 우울함'; 
+                    spoonEmoji = '🍵';
+                    break;
+                case 'joy': 
+                    emotionTagLabel = '☀️ 기쁨'; 
+                    spoonEmoji = '🍯';
+                    break;
+                case 'anger': 
+                    emotionTagLabel = '🌋 화남'; 
+                    spoonEmoji = '🧊';
+                    break;
+                case 'peace': 
+                    emotionTagLabel = '🍃 평온함'; 
+                    spoonEmoji = '🍃';
+                    break;
+            }
+            emotionTag.textContent = emotionTagLabel;
+            spoonCommentIcon.textContent = spoonEmoji;
+
+            // 카드 요소의 fade-in-up 클래스를 지웠다 다시 붙여 애니메이션 효과를 확실하게 재트리거
+            const cardElement = section.querySelector('.custom-card');
+            if (cardElement) {
+                cardElement.classList.remove('fade-in-up');
+                void cardElement.offsetWidth; // 브라우저 엔진에 돔 갱신(Reflow) 강제 명령
+                cardElement.classList.add('fade-in-up');
+            }
+
+            // 스크롤을 카드뷰로 부드럽게 유도
+            section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 동일 감정군에 있는 다른 명언 셔플/순환
+        function getNextQuote() {
+            if (!currentEmotion) return;
+            
+            const maxIdx = quoteDatabase[currentEmotion].length;
+            // 직전과 겹치지 않는 새로운 인덱스를 생성하도록 루프
+            let nextIdx;
+            do {
+                nextIdx = Math.floor(Math.random() * maxIdx);
+            } while (nextIdx === currentQuoteIndex && maxIdx > 1);
+
+            currentQuoteIndex = nextIdx;
+            
+            // 공통 렌더 함수 호출 (내부에서 리플로우 및 페이드인 처리)
+            renderQuote();
+            showToast("따스한 처방 구절이 새롭게 교체되었습니다.", "🔄");
+        }
+
+        // 클립보드 복사 기능 (아이프레임 샌드박스 극복을 위한 완벽 대응)
+        function copyQuoteToClipboard() {
+            if (!currentEmotion) return;
+            const item = quoteDatabase[currentEmotion][currentQuoteIndex];
+            const textToCopy = `[오늘의 철학 한 스푼]\n\n"${item.quote}"\n- ${item.philosopher}\n\n* 해설: ${item.meaning}`;
+            
+            // 임시 textarea 사용 기법 적용 (최고 호환성 확보)
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textToCopy;
+            tempTextArea.style.position = "fixed"; // 화면 밖에 배치
+            tempTextArea.style.left = "-999999px";
+            tempTextArea.style.top = "-999999px";
+            document.body.appendChild(tempTextArea);
+            tempTextArea.focus();
+            tempTextArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("명언이 클립보드에 담겼습니다. 필요한 곳에 나눠 보세요.", "📋");
+                } else {
+                    showToast("복사에 실패했습니다. 수동으로 복사해 주세요.", "❌");
+                }
+            } catch (err) {
+                showToast("브라우저 제한으로 복사가 불가합니다.", "❌");
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+    </script>
+
+    <script>
+        /* ==========================================================
+         * 일기 모달 및 로컬스토리지 마음 기록장 관리 로직
+         * ========================================================== */
+        let localJournals = [];
+
+        // 초기 데이터 로드
+        window.onload = function() {
+            const savedData = localStorage.getItem('spoon_philosophy_journals');
+            if (savedData) {
+                try {
+                    localJournals = JSON.parse(savedData);
+                } catch(e) {
+                    localJournals = [];
+                }
+            }
+            updateJournalUI();
+        };
+
+        // 모달 열기
+        function openJournalModal() {
+            if (!currentEmotion) return;
+            const item = quoteDatabase[currentEmotion][currentQuoteIndex];
+            
+            document.getElementById('modal-quote-text').textContent = `"${item.quote}"`;
+            document.getElementById('modal-quote-author').textContent = `- ${item.philosopher}`;
+            document.getElementById('journal-note').value = '';
+            
+            document.getElementById('journal-modal').classList.remove('hidden');
+        }
+
+        // 모달 닫기
+        function closeJournalModal() {
+            document.getElementById('journal-modal').classList.add('hidden');
+        }
+
+        // 새 일기 로컬스토리지 저장
+        function saveJournalEntry() {
+            const noteText = document.getElementById('journal-note').value.trim();
+            const item = quoteDatabase[currentEmotion][currentQuoteIndex];
+
+            if (!noteText) {
+                showToast("기록할 생각이나 일기를 한 자라도 남겨 주세요.", "✍️");
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now(),
+                emotion: currentEmotion,
+                quote: item.quote,
+                author: item.philosopher,
+                note: noteText,
+                date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            };
+
+            localJournals.unshift(newEntry); // 최신 글이 항상 맨 위로
+            localStorage.setItem('spoon_philosophy_journals', JSON.stringify(localJournals));
+            
+            updateJournalUI();
+            closeJournalModal();
+            showToast("소중한 감정의 파편을 마음 기록장에 올바르게 저장했습니다.", "💾");
+        }
+
+        // 기록장 삭제
+        function deleteJournalEntry(id) {
+            localJournals = localJournals.filter(entry => entry.id !== id);
+            localStorage.setItem('spoon_philosophy_journals', JSON.stringify(localJournals));
+            updateJournalUI();
+            showToast("기록장의 추억을 지워 냈습니다.", "🗑️");
+        }
+
+        // 일기 기록 UI 전면 업데이트 및 렌더링
+        function updateJournalUI() {
+            const container = document.getElementById('journal-list');
+            const emptyState = document.getElementById('journal-empty');
+            const countTag = document.getElementById('journal-count');
+
+            countTag.textContent = `${localJournals.length}개 보관 중`;
+
+            // 목록 클리어
+            const items = container.querySelectorAll('.journal-item');
+            items.forEach(el => el.remove());
+
+            if (localJournals.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            localJournals.forEach(entry => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'journal-item bg-white p-4 rounded-2xl border border-stone-100 shadow-xs flex flex-col justify-between gap-2 relative group fade-in-up';
+                
+                // 감정 테그 아이콘 선별
+                let tagEmoji = '🌱';
+                switch(entry.emotion) {
+                    case 'sadness': tagEmoji = '🌧️'; break;
+                    case 'joy': tagEmoji = '☀️'; break;
+                    case 'anger': tagEmoji = '🌋'; break;
+                    case 'peace': tagEmoji = '🍃'; break;
+                }
+
+                itemDiv.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs bg-stone-100 px-2 py-0.5 rounded-md font-semibold text-stone-500">${tagEmoji} 감정 기록</span>
+                        <span class="text-[10px] text-stone-400 font-medium">${entry.date}</span>
+                    </div>
+                    <div class="border-l-2 border-stone-300 pl-2.5 my-1">
+                        <p class="text-xs italic text-stone-500 line-clamp-2">"${entry.quote}"</p>
+                        <p class="text-[10px] text-stone-400 text-right">- ${entry.author}</p>
+                    </div>
+                    <p class="text-xs font-semibold text-stone-700 bg-stone-50/50 p-2.5 rounded-lg border border-stone-100/50 whitespace-pre-line">${entry.note}</p>
+                    <button onclick="deleteJournalEntry(${entry.id})" class="absolute bottom-2.5 right-3 text-stone-300 hover:text-red-400 text-xs transition-colors p-1" title="기록 삭제">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        // 파스텔 테마 스위처 시스템
+        function changeTheme(themeName) {
+            document.body.className = `${themeName} custom-theme-bg flex flex-col justify-between antialiased`;
+            showToast("새로운 따뜻함을 담은 파스텔 테마로 감성이 조율되었습니다.", "🎨");
+        }
+
+        // 우측 하단 유용한 토스트(알림) 함수
+        let toastTimeout;
+        function showToast(message, icon = "✨") {
+            const toast = document.getElementById('toast');
+            const tMessage = document.getElementById('toast-message');
+            const tIcon = document.getElementById('toast-icon');
+
+            tMessage.textContent = message;
+            tIcon.textContent = icon;
+
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
